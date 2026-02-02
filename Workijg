@@ -1,0 +1,28 @@
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local TAG_NAME = "CameraIgnore"
+
+-- 1. Set Global Camera Mode
+-- Invisicam makes parts between the camera and player translucent 
+-- instead of forcing the camera to zoom in.
+player.DevCameraOcclusionMode = Enum.DevCameraOcclusionMode.Invisicam
+
+-- 2. Function to make specific parts "Invisible" to the camera raycast
+local function applyAntiCollision(part)
+	if part:IsA("BasePart") then
+		-- CanQuery = false stops the camera from 'hitting' the part
+		part.CanQuery = false
+	end
+end
+
+-- 3. Initialize existing tagged parts
+for _, part in ipairs(CollectionService:GetTagged(TAG_NAME)) do
+	applyAntiCollision(part)
+end
+
+-- 4. Listen for new tagged parts (in case you spawn items mid-game)
+CollectionService:GetInstanceAddedSignal(TAG_NAME):Connect(applyAntiCollision)
+
+print("Anti-Camera Collision Script Active. Use tag: " .. TAG_NAME)
